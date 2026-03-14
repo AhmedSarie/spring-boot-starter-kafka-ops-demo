@@ -5,22 +5,23 @@ spring:
       schema.registry.url: http://localhost:8081
     consumer:
       auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      key-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
       properties:
         specific.avro.reader: true
     producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      key-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
 
 kafka:
   ops:
-    group-id: demo-ops
+    console:
+      enabled: true
     rest-api:
       enabled: true
     dlt-routing:
       enabled: true
-      restart-cron: "0 */5 * * * *"
+      restart-cron: "0 */30 * * * *"
       max-cycles: 3
 
 demo:

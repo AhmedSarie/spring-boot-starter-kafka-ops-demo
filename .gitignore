@@ -5,3 +5,6 @@ target/
 *.ipr
 .DS_Store
 .claude/
+e2e/node_modules/
+e2e/recordings/
+e2e/gifs/

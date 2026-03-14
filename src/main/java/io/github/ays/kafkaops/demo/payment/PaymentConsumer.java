@@ -2,9 +2,7 @@ package io.github.ays.kafkaops.demo.payment;
 
 import io.github.ays.kafka.ops.ContainerConfig;
 import io.github.ays.kafka.ops.KafkaOpsAwareConsumer;
-import io.github.ays.kafka.ops.ProtoValueCodec;
 import io.github.ays.kafka.ops.TopicConfig;
-import io.github.ays.kafka.ops.ValueCodec;
 import io.github.ays.kafkaops.demo.payment.PaymentEventProto.PaymentEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -15,11 +13,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentConsumer implements KafkaOpsAwareConsumer<String, PaymentEvent> {
 
-    @KafkaListener(topics = {"payments", "payments-retry"}, groupId = "demo-payments",
+    @KafkaListener(topics = {"payments", "payments.demo-app.retry"}, groupId = "demo-payments",
             containerFactory = "protoContainerFactory")
     @Override
     public void consume(ConsumerRecord<String, PaymentEvent> record) {
         var payment = record.value();
+        if ("UNSUPPORTED".equals(payment.getCurrency())) {
+            throw new IllegalArgumentException("Payment " + payment.getPaymentId() + " has unsupported currency");
+        }
         log.info("Processed payment {} for order {} — {} {}", payment.getPaymentId(), payment.getOrderId(),
                 payment.getAmount(), payment.getCurrency());
     }
@@ -27,8 +28,8 @@ public class PaymentConsumer implements KafkaOpsAwareConsumer<String, PaymentEve
     @Override
     public TopicConfig getTopic() {
         return TopicConfig.of("payments")
-                .withDlt("payments.DLT")
-                .withRetry("payments-retry");
+                .withDlt("payments.demo-app.dlt")
+                .withRetry("payments.demo-app.retry");
     }
 
     @Override
@@ -36,8 +37,6 @@ public class PaymentConsumer implements KafkaOpsAwareConsumer<String, PaymentEve
         return ContainerConfig.of("protoContainerFactory");
     }
 
-    @Override
-    public ValueCodec<PaymentEvent> getValueCodec() {
-        return new ProtoValueCodec<>(PaymentEvent.getDefaultInstance());
-    }
+    // No getValueCodec() override needed —
+    // the library auto-resolves ProtoMessageCodec for Protobuf types.
 }

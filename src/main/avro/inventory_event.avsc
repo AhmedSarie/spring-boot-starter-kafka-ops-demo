@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "InventoryEvent",
+  "namespace": "io.github.ays.kafkaops.demo.inventory",
+  "fields": [
+    {"name": "sku", "type": "string"},
+    {"name": "warehouse", "type": "string"},
+    {"name": "quantity", "type": "int"},
+    {"name": "action", "type": "string"},
+    {"name": "updatedAt", "type": "string"}
+  ]
+}

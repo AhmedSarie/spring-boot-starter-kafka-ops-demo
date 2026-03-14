@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "OrderKey",
+  "namespace": "io.github.ays.kafkaops.demo.order",
+  "fields": [
+    {"name": "orderId", "type": "string"},
+    {"name": "region",  "type": "string"}
+  ]
+}

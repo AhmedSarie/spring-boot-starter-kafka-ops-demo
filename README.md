@@ -1,41 +1,45 @@
 # Spring Boot Starter Kafka Ops — Demo
 
-A demo application showing how to use [spring-boot-starter-kafka-ops](https://github.com/AhmedSarie/spring-boot-starter-kafka-ops) with both **Avro** and **Protobuf** consumers.
+A demo application showing how to use [spring-boot-starter-kafka-ops](https://github.com/AhmedSarie/spring-boot-starter-kafka-ops) with multiple serialization formats. The app seeds sample data on startup so the console has messages to browse immediately.
 
-## What's inside
+## Consumers
 
-| Consumer | Format | Topic | DLT | Retry |
-|----------|--------|-------|-----|-------|
-| `OrderConsumer` | Avro | `orders` | `orders.DLT` | `orders-retry` |
-| `PaymentConsumer` | Protobuf | `payments` | `payments.DLT` | `payments-retry` |
+| Consumer            | Key    | Value    | Topic       | DLT / Retry |
+|---------------------|--------|----------|-------------|-------------|
+| `OrderConsumer`     | Avro   | Avro     | `orders`    | Yes         |
+| `PaymentConsumer`   | String | Protobuf | `payments`  | Yes         |
+| `ShipmentConsumer`  | JSON   | JSON     | `shipments` | Yes         |
+| `InventoryConsumer` | String | Avro     | `inventory` | No          |
 
-On startup, the app seeds 12 messages per topic + 3 messages per DLT, so the console has data to browse immediately.
-
-## Prerequisites
-
-- Java 17+
-- Docker
-
-## Run
+## Quick start
 
 ```bash
-# 1. Start Kafka and Schema Registry
+# Start Kafka and Schema Registry
 docker-compose up -d
 
-# 2. Wait ~20 seconds for Kafka to be ready, then start the app
+# Wait ~20s for Kafka, then start the app
 ./mvnw spring-boot:run
-
-# 3. Open the console
-open http://localhost:8080/kafka-ops/index.html
 ```
 
-## What to try
+Open the console at [http://localhost:8080/kafka-ops/index.html](http://localhost:8080/kafka-ops/index.html)
 
-- **Browse topics** — click a topic in the sidebar, browse messages by offset or timestamp
-- **Poll a message** — pick an offset, see the full payload with key, headers, and metadata
-- **Inspect the DLT** — click `orders.DLT` or `payments.DLT` to see failed messages
-- **Drain the DLT** — click "Start" on DLT routing to move messages from DLT to retry
-- **Correct a message** — edit a message payload and send it back through the consumer
+## Browse and search
+
+Select a topic, browse messages by offset or timestamp, and filter results. This example uses the **inventory** topic (String key + Avro value).
+
+![Browse and search](docs/assets/browse-and-search.gif)
+
+## Inspect and correct
+
+Expand a DLT message to see its key, headers (with error metadata), and payload. Edit the value and send a correction with a visual diff. This example uses the **shipments** DLT (JSON key + JSON value).
+
+![Inspect and correct](docs/assets/inspect-and-correct.gif)
+
+## DLT drain
+
+Drain messages from a Dead Letter Topic back to the retry topic for reprocessing. This example uses the **payments** consumer (String key + Protobuf value).
+
+![DLT drain](docs/assets/dlt-drain.gif)
 
 ## Cleanup
 
