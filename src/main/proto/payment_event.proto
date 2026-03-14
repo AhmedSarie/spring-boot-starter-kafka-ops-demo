@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package io.github.ays.kafkaops.demo.payment;
+
+option java_package = "io.github.ays.kafkaops.demo.payment";
+option java_outer_classname = "PaymentEventProto";
+option java_multiple_files = false;
+
+message PaymentEvent {
+  string payment_id = 1;
+  string order_id = 2;
+  double amount = 3;
+  string currency = 4;
+  PaymentMethod method = 5;
+  string status = 6;
+  string processed_at = 7;
+
+  enum PaymentMethod {
+    UNKNOWN = 0;
+    CREDIT_CARD = 1;
+    DEBIT = 2;
+    BANK_TRANSFER = 3;
+  }
+}
